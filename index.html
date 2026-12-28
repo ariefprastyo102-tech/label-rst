@@ -29,9 +29,9 @@ button{border:0;border-radius:8px;padding:11px 17px;font-weight:800;cursor:point
  #printArea{display:block!important}
  .sheet{width:215mm;height:330mm;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,70mm);grid-template-rows:repeat(9,36.6666667mm);justify-content:center;page-break-after:always;break-after:page;overflow:hidden}
  .sheet:last-child{page-break-after:auto;break-after:auto}
- .label{width:70mm;height:36.6666667mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:.15mm dashed #c8c8c8;padding:2mm 1mm;font-family:Arial,sans-serif;color:#000}
- .size{font-size:22pt;font-weight:900;line-height:1.1;white-space:nowrap}
- .count{font-size:28pt;font-weight:900;line-height:1.05;margin-top:1mm;white-space:nowrap}
+ .label{position:relative;width:70mm;height:36.6666667mm;display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;overflow:hidden;border:1.1mm solid #176b3a;border-radius:4mm;padding:1.5mm 2mm 1.5mm 2mm;font-family:Arial,sans-serif;color:#000;background:#fff;gap:1mm}
+ .size{font-size:22pt;font-weight:900;line-height:1.08;white-space:nowrap;color:#111;padding:0 1mm}
+ .count{width:100%;min-height:13mm;display:flex;align-items:center;justify-content:center;gap:2mm;background:#075b32;color:#fff;border-radius:2mm;font-size:19pt;font-weight:900;line-height:1;white-space:nowrap;padding:1mm 1.5mm}
 }
 #printArea{display:none}
 @media(max-width:650px){.filters{grid-template-columns:1fr}.actions{flex-direction:column}}
@@ -116,7 +116,7 @@ function buatLabel(){
     dataPersediaan.slice(start,start+27).forEach(item=>{
       const label=document.createElement("div");label.className="label";
       const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
-      label.innerHTML='<div class="size">'+escapeHTML(ukuran)+'</div><div class="count">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+' BT</div>';
+      label.innerHTML='<div class="size">'+escapeHTML(ukuran)+'</div><div class="count"><span>JUMLAH :</span><span style="color:#ff9d00;font-size:1.35em">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+'</span><span>BATANG</span></div>';
       sheet.appendChild(label);
     });area.appendChild(sheet);
   }
