@@ -118,7 +118,7 @@ function buatLabel(){
       const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
       const size=document.createElement("div");size.className="size";size.textContent=ukuran;
       size.style.width="100%";
-      size.style.fontSize=ukuran.length>9?"20pt":"22pt";
+      size.style.fontSize=(ukuran.match(/\d/g)||[]).length>9?"20pt":"22pt";
       
       label.appendChild(size);
       const count=document.createElement("div");count.className="count";
