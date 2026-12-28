@@ -118,7 +118,8 @@ function buatLabel(){
       const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
       const size=document.createElement("div");size.className="size";size.textContent=ukuran;
       size.style.width="100%";
-      size.style.fontSize=(ukuran.length>=14?18:ukuran.length>=12?19:22)+"pt";
+      size.style.fontSize="22pt";
+      if(ukuran.length>=12) size.style.transform="scaleX(0.82)";
       label.appendChild(size);
       const count=document.createElement("div");count.className="count";
       count.innerHTML='<span style="color:#ff9d00;font-size:1.3em">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+'</span><span>BATANG</span>';
