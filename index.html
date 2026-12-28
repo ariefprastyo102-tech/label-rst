@@ -118,7 +118,18 @@ function buatLabel(){
       const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
       const size=document.createElement("div");size.className="size";size.textContent=ukuran;
       size.style.width="100%";
-      size.style.fontSize=(ukuran.match(/\d/g)||[]).length>=10?"20pt":"22pt";
+      size.style.fontSize="22pt";
+      if((ukuran.match(/\d/g)||[]).length>=10){
+        const ctx=document.createElement("canvas").getContext("2d");
+        const lebarTersedia=(70-2.2-4-2)*96/25.4;
+        let ukuranFont=22;
+        ctx.font="900 "+ukuranFont+"pt Arial";
+        while(ctx.measureText(ukuran).width>lebarTersedia && ukuranFont>14){
+          ukuranFont-=1;
+          ctx.font="900 "+ukuranFont+"pt Arial";
+        }
+        size.style.fontSize=ukuranFont+"pt";
+      }
       
       label.appendChild(size);
       const count=document.createElement("div");count.className="count";
