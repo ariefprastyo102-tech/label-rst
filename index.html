@@ -115,7 +115,7 @@ function buatLabel(){
     const sheet=document.createElement("section");sheet.className="sheet";
     dataPersediaan.slice(start,start+27).forEach(item=>{
       const label=document.createElement("div");label.className="label";
-      const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
+      const ukuran=String(item.ukuran||"").replace(/\s*[×xX]\s*/g,"X").replace(/\s+/g,"").trim();
       const size=document.createElement("div");size.className="size";size.textContent=ukuran;
       size.style.width="100%";
       size.style.fontSize="22pt";
