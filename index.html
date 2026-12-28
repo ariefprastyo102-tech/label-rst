@@ -138,6 +138,24 @@ function buatLabel(){
   }
 }
 document.getElementById("load").addEventListener("click",muatData);
+function rapikanUkuranSebelumCetak(){
+  document.querySelectorAll("#printArea .size").forEach(el=>{
+    const teks=el.textContent||"";
+    const jumlahDigit=(teks.match(/\d/g)||[]).length;
+    el.style.fontSize="22pt";
+    if(jumlahDigit<10)return;
+    const lebarTersedia=el.getBoundingClientRect().width;
+    const style=getComputedStyle(el);
+    const ctx=document.createElement("canvas").getContext("2d");
+    ctx.font=style.font;
+    const lebarTeks=ctx.measureText(teks).width;
+    if(lebarTeks>lebarTersedia){
+      let pt=22*(lebarTersedia/lebarTeks)*0.94;
+      el.style.fontSize=Math.max(12,Math.floor(pt*10)/10)+"pt";
+    }
+  });
+}
+window.addEventListener("beforeprint",rapikanUkuranSebelumCetak);
 document.getElementById("print").addEventListener("click",()=>window.print());
 muatFilter();
 </script>
