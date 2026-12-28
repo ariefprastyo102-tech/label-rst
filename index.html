@@ -22,12 +22,12 @@ button{border:0;border-radius:8px;padding:11px 17px;font-weight:800;cursor:point
 .secondary{background:#e8f0eb;color:#245337}
 .status{font-size:13px;font-weight:700;color:#536158;padding:8px 2px}
 .note{font-size:11px;color:#6d7971;margin-top:7px}
-@page{size:210mm 330mm;margin:0}
+@page{size:215mm 330mm;margin:0}
 @media print{
- html,body{width:210mm;margin:0!important;padding:0!important;background:#fff}
+ html,body{width:215mm;margin:0!important;padding:0!important;background:#fff}
  .app,.no-print{display:none!important}
  #printArea{display:block!important}
- .sheet{width:210mm;height:330mm;margin:0;padding:0;display:grid;grid-template-columns:70mm 70mm 70mm;grid-template-rows:repeat(9,36.6666667mm);page-break-after:always;break-after:page;overflow:hidden}
+ .sheet{width:215mm;height:330mm;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,70mm);grid-template-rows:repeat(9,36.6666667mm);justify-content:center;page-break-after:always;break-after:page;overflow:hidden}
  .sheet:last-child{page-break-after:auto;break-after:auto}
  .label{width:70mm;height:36.6666667mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:.15mm dashed #c8c8c8;padding:2mm 1mm;font-family:Arial,sans-serif;color:#000}
  .size{font-size:20pt;font-weight:900;line-height:1.1;white-space:nowrap}
