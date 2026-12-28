@@ -121,16 +121,14 @@ function buatLabel(){
       size.style.fontSize="22pt";
       if((ukuran.match(/\d/g)||[]).length>=10){
         const ctx=document.createElement("canvas").getContext("2d");
-        const lebarTersedia=(70-2.2-4-2)*96/25.4;
-        let ukuranFont=22;
-        ctx.font="900 "+ukuranFont+"pt Arial";
-        while(ctx.measureText(ukuran).width>lebarTersedia && ukuranFont>14){
-          ukuranFont-=1;
-          ctx.font="900 "+ukuranFont+"pt Arial";
+        ctx.font="900 22pt Arial";
+        const lebarTulisan=ctx.measureText(ukuran).width;
+        const lebarAman=215;
+        if(lebarTulisan>lebarAman){
+          const fontBaru=Math.max(12,22*lebarAman/lebarTulisan*0.96);
+          size.style.fontSize=fontBaru.toFixed(1)+"pt";
         }
-        size.style.fontSize=ukuranFont+"pt";
       }
-      
       label.appendChild(size);
       const count=document.createElement("div");count.className="count";
       count.innerHTML='<span style="color:#ff9d00;font-size:1.3em">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+'</span><span>BATANG</span>';
