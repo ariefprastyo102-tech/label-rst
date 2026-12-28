@@ -31,6 +31,7 @@ button{border:0;border-radius:8px;padding:11px 17px;font-weight:800;cursor:point
  .sheet:last-child{page-break-after:auto;break-after:auto}
  .label{position:relative;width:70mm;height:36.6666667mm;display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;overflow:hidden;border:1.1mm solid #176b3a;border-radius:0;padding:1.5mm 2mm 1.5mm 2mm;font-family:Arial,sans-serif;color:#000;background:#fff;gap:1mm}
  .size{font-size:22pt;font-weight:900;line-height:1.08;white-space:nowrap;color:#111;padding:0 1mm;overflow:visible}
+ .size .pemisah-x{font-size:.65em;font-weight:700;display:inline-block;margin:0 .7mm;vertical-align:baseline}
  .count{width:100%;min-height:13mm;display:flex;align-items:center;justify-content:center;gap:2mm;background:#075b32;color:#fff;border-radius:0;font-size:19pt;font-weight:900;line-height:1;white-space:nowrap;padding:1mm .5mm;overflow:hidden}
 }
 #printArea{display:none}
@@ -116,7 +117,19 @@ function buatLabel(){
     dataPersediaan.slice(start,start+27).forEach(item=>{
       const label=document.createElement("div");label.className="label";
       const ukuran=String(item.ukuran||"").replace(/\s*[×xX]\s*/g,"X").replace(/\s+/g,"").trim();
-      const size=document.createElement("div");size.className="size";size.textContent=ukuran;
+      const size=document.createElement("div");size.className="size";
+      const bagianUkuran=ukuran.split("X");
+      bagianUkuran.forEach((bagian,i)=>{
+        if(i>0){
+          const pemisah=document.createElement("span");
+          pemisah.className="pemisah-x";
+          pemisah.textContent="X";
+          size.appendChild(pemisah);
+        }
+        const angka=document.createElement("span");
+        angka.textContent=bagian;
+        size.appendChild(angka);
+      });
       size.style.width="100%";
       size.style.fontSize="22pt";
       if((ukuran.match(/\d/g)||[]).length>=10){
