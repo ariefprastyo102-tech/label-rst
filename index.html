@@ -117,16 +117,13 @@ function buatLabel(){
       const label=document.createElement("div");label.className="label";
       const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
       const size=document.createElement("div");size.className="size";size.textContent=ukuran;
-      size.style.fontSize="22pt";size.style.width="100%";
+      size.style.width="100%";
+      size.style.fontSize=(ukuran.length>=14?18:ukuran.length>=12?19:22)+"pt";
       label.appendChild(size);
       const count=document.createElement("div");count.className="count";
       count.innerHTML='<span style="color:#ff9d00;font-size:1.3em">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+'</span><span>BATANG</span>';
       label.appendChild(count);
       sheet.appendChild(label);
-      let fontSize=22;
-      while(size.scrollWidth>size.clientWidth && fontSize>13){
-        fontSize-=0.5;size.style.fontSize=fontSize+"pt";
-      }
     });area.appendChild(sheet);
   }
 }
