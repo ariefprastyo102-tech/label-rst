@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LABEL RST</title>
+<style>
+:root{--green:#176b3a}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f0;color:#1f2b24;font-family:Arial,sans-serif}
+.app{max-width:900px;margin:22px auto;padding:0 14px}
+.head{background:linear-gradient(135deg,#075b32,#198754);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.head h1{font-size:22px;margin:0 0 5px;font-weight:900}
+.head p{margin:0;font-size:12px;color:#e2f4e9}
+.panel{background:#fff;border:1px solid #d8e4dc;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 4px 14px #1232}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{display:block;font-size:11px;font-weight:800;margin:0 0 5px;color:#526158}
+select,input{width:100%;height:38px;border:1px solid #cbd8cf;border-radius:7px;padding:0 9px;font-size:13px;background:#fff}
+.actions{display:flex;gap:9px;margin-top:12px}
+button{border:0;border-radius:8px;padding:11px 17px;font-weight:800;cursor:pointer}
+.primary{background:#176b3a;color:#fff;flex:1}
+.secondary{background:#e8f0eb;color:#245337}
+.status{font-size:13px;font-weight:700;color:#536158;padding:8px 2px}
+.note{font-size:11px;color:#6d7971;margin-top:7px}
+@page{size:210mm 330mm;margin:0}
+@media print{
+ html,body{width:210mm;margin:0!important;padding:0!important;background:#fff}
+ .app,.no-print{display:none!important}
+ #printArea{display:block!important}
+ .sheet{width:210mm;height:330mm;margin:0;padding:0;display:grid;grid-template-columns:70mm 70mm 70mm;grid-template-rows:repeat(9,36.6666667mm);page-break-after:always;break-after:page;overflow:hidden}
+ .sheet:last-child{page-break-after:auto;break-after:auto}
+ .label{width:70mm;height:36.6666667mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:.15mm dashed #c8c8c8;padding:2mm 1mm;font-family:Arial,sans-serif;color:#000}
+ .size{font-size:20pt;font-weight:900;line-height:1.1;white-space:nowrap}
+ .count{font-size:19pt;font-weight:900;line-height:1.15;margin-top:2mm;white-space:nowrap}
+}
+#printArea{display:none}
+@media(max-width:650px){.filters{grid-template-columns:1fr}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <h1>LABEL RST</h1>
+    <p>Ambil data langsung dari aplikasi PERSEDIAAN RST</p>
+  </div>
+  <div class="panel">
+    <div class="filters">
+      <div><label for="tahun">TAHUN</label><select id="tahun"><option value="SEMUA">SEMUA TAHUN</option><option>2025</option><option>2026</option></select></div>
+      <div><label for="sortimen">SORTIMEN</label><select id="sortimen"><option value="SEMUA">SEMUA SORTIMEN</option></select></div>
+      <div><label for="mutu">MUTU</label><select id="mutu"><option value="SEMUA">SEMUA MUTU</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="load">MUAT DATA PERSEDIAAN</button>
+      <button class="secondary" id="print" disabled>CETAK LABEL</button>
+    </div>
+    <div class="status" id="status">Menghubungkan ke Persediaan RST...</div>
+    <div class="note">F4 • 27 label per lembar • 3 kolom × 9 baris. Setiap kelompok data menjadi satu label.</div>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycby9dcBegLV7frA3KRFNW3cvM7dwbeBI91smsnFmX8KijjpuTk15KRo4XDsAvNYAFpU2/exec";
+let dataPersediaan=[];
+let requestNo=0;
+function jsonp(params){
+  return new Promise((resolve,reject)=>{
+    const callback="rstLabelCb_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi ke Persediaan RST timeout."));},45000);
+    function cleanup(){clearTimeout(timer);delete window[callback];script.remove();}
+    window[callback]=(data)=>{cleanup();resolve(data);};
+    const query=new URLSearchParams({...params,callback});
+    script.src=API+"?"+query.toString();
+    script.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi API Persediaan RST."));};
+    document.head.appendChild(script);
+  });
+}
+function setStatus(t){document.getElementById("status").textContent=t;}
+function isiSelect(el,values,label){
+  const current=el.value||"SEMUA";el.innerHTML="";
+  const all=document.createElement("option");all.value="SEMUA";all.textContent="SEMUA "+label;el.appendChild(all);
+  [...new Set((values||[]).map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id",{numeric:true})).forEach(v=>{
+    const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o);
+  });
+  if([...el.options].some(o=>o.value===current))el.value=current;
+}
+async function muatFilter(){
+  try{
+    const r=await jsonp({action:"filter"});
+    if(!r||r.sukses===false)throw new Error(r?.pesan||"Filter gagal dimuat.");
+    isiSelect(document.getElementById("sortimen"),r.sortimen,"SORTIMEN");
+    isiSelect(document.getElementById("mutu"),r.mutu,"MUTU");
+    setStatus("Terhubung. Pilih filter, lalu tekan MUAT DATA PERSEDIAAN.");
+  }catch(e){setStatus(e.message+" Pastikan deployment API dapat diakses.");}
+}
+async function muatData(){
+  const id=++requestNo,tahun=document.getElementById("tahun").value;
+  const sortimen=document.getElementById("sortimen").value,mutu=document.getElementById("mutu").value;
+  document.getElementById("load").disabled=true;document.getElementById("print").disabled=true;
+  setStatus("Sedang mengambil data Persediaan RST...");
+  try{
+    const r=await jsonp({action:"data",tahun,sortimen,mutu,ukuran:""});
+    if(id!==requestNo)return;
+    if(!r||r.sukses===false)throw new Error(r?.pesan||"Data gagal dimuat.");
+    dataPersediaan=(Array.isArray(r.data)?r.data:[]).filter(x=>String(x.ukuran||"").trim()&&Number(x.batang)>0);
+    setStatus(dataPersediaan.length.toLocaleString("id-ID")+" kelompok data siap dicetak.");
+    document.getElementById("print").disabled=!dataPersediaan.length;buatLabel();
+  }catch(e){setStatus("Gagal: "+e.message);dataPersediaan=[];}
+  finally{document.getElementById("load").disabled=false;}
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buatLabel(){
+  const area=document.getElementById("printArea");area.innerHTML="";
+  for(let start=0;start<dataPersediaan.length;start+=27){
+    const sheet=document.createElement("section");sheet.className="sheet";
+    dataPersediaan.slice(start,start+27).forEach(item=>{
+      const label=document.createElement("div");label.className="label";
+      const ukuran=String(item.ukuran||"").replace(/[×X]/g," x ").replace(/\s*x\s*/gi," x ").replace(/\s+/g," ").trim();
+      label.innerHTML='<div class="size">'+escapeHTML(ukuran)+'</div><div class="count">'+escapeHTML(Number(item.batang).toLocaleString("id-ID"))+' BT</div>';
+      sheet.appendChild(label);
+    });area.appendChild(sheet);
+  }
+}
+document.getElementById("load").addEventListener("click",muatData);
+document.getElementById("print").addEventListener("click",()=>window.print());
+muatFilter();
+</script>
+</body>
+</html>
